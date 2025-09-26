@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog Basis Data - UBPKarawang</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #6a11cb, #2575fc);
+      --sidebar-bg: rgba(0,0,0,0.85);
+      --text-color: #fff;
+      --highlight: #fffa65;
+      --card-bg: rgba(255,255,255,0.1);
+      --footer-bg: rgba(0,0,0,0.5);
+    }
+
+    body.light {
+      --bg-gradient: linear-gradient(135deg, #ffffff, #dce6f7);
+      --sidebar-bg: #f4f4f4;
+      --text-color: #222;
+      --highlight: #2575fc;
+      --card-bg: rgba(0,0,0,0.05);
+      --footer-bg: #ddd;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.5s, color 0.5s;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      padding: 20px;
+      text-align: center;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      border-right: 2px solid var(--highlight);
+      z-index: 1000;
+      transition: background 0.5s, color 0.5s;
+    }
+
+    .sidebar img {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid var(--highlight);
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+
+    .sidebar h3 {
+      margin: 10px 0 5px 0;
+      color: var(--highlight);
+    }
+
+    .sidebar p {
+      margin: 2px 0;
+      color: var(--text-color);
+      font-size: 14px;
+    }
+
+    .sidebar nav {
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .sidebar nav a {
+      display: block;
+      padding: 12px 15px;
+      margin: 6px 0;
+      border-radius: 8px;
+      text-decoration: none;
+      background: var(--card-bg);
+      color: var(--text-color);
+      font-weight: 500;
+      transition: 0.3s;
+      position: relative;
+    }
+
+    .sidebar nav a:hover {
+      background: var(--highlight);
+      color: #000;
+    }
+
+    .sidebar nav a.active {
+      background: #fff;
+      color: #000;
+      font-weight: bold;
+      box-shadow: 0 0 10px var(--highlight);
+    }
+
+    /* Toggle mode */
+    .toggle-mode {
+      margin-top: 20px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: var(--highlight);
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .toggle-mode:hover {
+      opacity: 0.8;
+    }
+
+    /* Konten utama */
+    .main {
+      margin-left: 260px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      text-align: center;
+      padding: 30px 20px;
+      background: rgba(0,0,0,0.3);
+      border-bottom: 2px solid var(--text-color);
+      opacity: 0;
+      transform: translateY(-30px);
+      animation: headerIn 1.2s forwards;
+    }
+
+    @keyframes headerIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    header h1 {
+      font-size: 2em;
+      margin: 0;
+      animation: glow 2s infinite alternate;
+    }
+
+    header p {
+      margin: 5px 0;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px var(--text-color); }
+      to { text-shadow: 0 0 20px var(--highlight), 0 0 30px var(--text-color); }
+    }
+
+    section {
+      max-width: 900px;
+      margin: 25px auto;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      scroll-margin-top: 80px;
+      text-align: justify;
+
+      /* Efek fade-in awal */
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    section h2 {
+      color: var(--highlight);
+      margin-bottom: 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: var(--footer-bg);
+      margin-top: 40px;
+      transition: background 0.5s;
+    }
+
+    footer a {
+      color: var(--highlight);
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    footer a:hover {
+      color: var(--text-color);
+      text-shadow: 0 0 10px var(--highlight);
+    }
+
+    /* Animasi daun/bintang berguguran */
+    .falling {
+      position: fixed;
+      top: -10px;
+      font-size: 20px;
+      animation: fall linear infinite;
+      color: var(--highlight);
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.3;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar kiri -->
+  <div class="sidebar">
+    <img src="foto1.jpg" alt="Foto Profil Tassa">
+    <h3>🧕🏻Nama: Tassa Safitri</h3>
+    <p>🎓NIM: 24416255201022</p>
+    <p>🏫Kelas: IF24B</p>
+    <p>📩Email: if24.tassasafitri@mhs.ubpkarawang.ac.id</p>
+
+    <nav>
+      <a href="#post1">📘 Post 1</a>
+      <a href="#post2">📗 Post 2</a>
+      <a href="#post3">📙 Post 3</a>
+      <a href="#post4">📕 Post 4</a>
+      <a href="https://www.ubpkarawang.ac.id" target="_blank">🌐 UBP</a>
+      <a href="https://www.instagram.com/_imsaaftr?igsh=MXZudzI5bjZlaDdkdg==" target="_blank">📷 IG</a>
+    </nav>
+
+    <button class="toggle-mode">🌙 Mode Gelap/Terang</button>
+  </div>
+
+  <!-- Konten utama -->
+  <div class="main">
+    <header>
+      <h1>Blog Basis Data UBPKarawang</h1>
+      <p>Belajar Database dengan Kreatif dan Menyenangkan ✨</p>
+    </header>
+
+    <section id="post1">
+      <h2>Post 1: Apa yang Anda Harapkan dari MK Basis Data</h2>
+      <p>Saya berharap mata kuliah ini bisa memberikan pemahaman mendalam tentang bagaimana cara menyimpan, mengelola, dan mengolah data dengan baik. Selain itu, saya ingin belajar bagaimana basis data digunakan dalam dunia nyata untuk mendukung berbagai aplikasi. Dengan begitu, saya bisa menguasai teori sekaligus praktik sehingga lebih siap menghadapi dunia kerja.</p>
+    </section>
+
+    <section id="post2">
+      <h2>Post 2: Apa itu Basis Data</h2>
+      <p>Basis data adalah kumpulan data yang terorganisir dan saling terkait, yang disimpan secara sistematis agar mudah diakses, dikelola, dan diperbarui. Basis data digunakan hampir di semua bidang, mulai dari e-commerce, sistem perbankan, rumah sakit, hingga media sosial. Dengan basis data, informasi yang besar bisa disusun secara rapi, akurat, dan mudah ditemukan kapan saja.</p>
+    </section>
+
+    <section id="post3">
+      <h2>Post 3: Apa itu Conceptual DB</h2>
+      <p>Conceptual Database adalah representasi abstrak dari struktur data secara keseluruhan. Biasanya digambarkan dengan <em>Entity Relationship Diagram (ERD)</em> untuk menjelaskan hubungan antar entitas tanpa memperhatikan aspek teknis penyimpanan. Model ini berguna agar kita memahami alur informasi dan hubungan data sebelum diimplementasikan ke dalam DBMS.</p>
+    </section>
+
+    <section id="post4">
+      <h2>Post 4: Apa itu Physical Model</h2>
+      <p>Physical Model adalah implementasi nyata dari conceptual model dalam bentuk struktur penyimpanan pada DBMS. Di tahap ini, tabel, indeks, partisi, serta tipe data sudah didefinisikan dengan detail. Tujuan utama physical model adalah agar basis data bisa berjalan efisien, cepat diakses, dan tetap konsisten sesuai kebutuhan aplikasi.</p>
+    </section>
+
+    <footer>
+      <p>&copy; 2025 - Blog Basis Data Tassa Safitri</p>
+      <p>
+        🌐 <a href="https://www.ubpkarawang.ac.id" target="_blank">www.ubpkarawang.ac.id</a> |
+        📷 <a href="https://instagram.com/ubpkarawang" target="_blank">Instagram UBP Karawang</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Animasi daun/bintang berguguran
+    function createFalling() {
+      const elem = document.createElement("div");
+      elem.classList.add("falling");
+      elem.textContent = ["🍂", "🍁", "✨", "🌸"][Math.floor(Math.random() * 4)];
+      elem.style.left = Math.random() * window.innerWidth + "px";
+      elem.style.animationDuration = (3 + Math.random() * 5) + "s";
+      document.body.appendChild(elem);
+      setTimeout(() => elem.remove(), 8000);
+    }
+    setInterval(createFalling, 500);
+
+    // Smooth scroll + highlight menu aktif
+    const links = document.querySelectorAll(".sidebar nav a[href^='#']");
+    links.forEach(link => {
+      link.addEventListener("click", function(e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute("href"))
+          .scrollIntoView({ behavior: "smooth" });
+
+        links.forEach(l => l.classList.remove("active"));
+        this.classList.add("active");
+        setTimeout(() => this.classList.remove("active"), 1200);
+      });
+    });
+
+    // Efek fade-in saat section terlihat
+    const sections = document.querySelectorAll("section");
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.2 });
+    sections.forEach(section => observer.observe(section));
+
+    // Toggle mode terang/gelap
+    const toggleBtn = document.querySelector(".toggle-mode");
+    toggleBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+    });
+  </script>
+</body>
+</html>
